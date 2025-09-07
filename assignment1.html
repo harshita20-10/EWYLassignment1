@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patient Registration Form</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2a;
+      --ink: #e7ecff;
+      --muted: #9fb0d0;
+      --accent: #6aa6ff;
+      --danger: #ff6b6b;
+      --ok: #1fd48a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, #162243, transparent), var(--bg);
+      color: var(--ink);
+      padding: 24px;
+      display: grid;
+      place-items: start center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, #17223a 0%, var(--panel) 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+
+    header.hero {
+      padding: 28px 28px 0 28px;
+    }
+    header.hero h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.4px;
+    }
+    header.hero p {
+      margin: 8px 0 20px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    form {
+      padding: 0 28px 28px 28px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .field {
+      grid-column: span 6;
+      display: grid;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field.third { grid-column: span 4; }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #0f1627;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input::placeholder, textarea::placeholder { color: #6c7ea3; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(106,166,255,0.15);
+    }
+
+    .error-msg {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px; /* reserve space */
+    }
+
+    .row {
+      grid-column: 1 / -1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.08), rgba(255,255,255,0));
+      margin: 8px 0 8px 0;
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding-top: 8px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #78b4ff, var(--accent));
+      color: #0b1020;
+      box-shadow: 0 8px 30px rgba(106,166,255,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .success {
+      display: none;
+      grid-column: 1 / -1;
+      background: rgba(31,212,138,0.08);
+      border: 1px solid rgba(31,212,138,0.35);
+      color: #b8ffe3;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .success.show { display: block; }
+
+    @media (max-width: 800px) {
+      .field, .field.third { grid-column: 1 / -1; }
+      header.hero h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" role="region" aria-labelledby="title">
+      <header class="hero">
+        <h1 id="title">Patient Registration</h1>
+        <p>Fill the form below. Fields marked with * are mandatory.</p>
+      </header>
+
+      <form id="patientForm" novalidate>
+        <div class="success" id="successBox" role="status" aria-live="polite">
+          ✅ Form submitted! (Demo mode).
+        </div>
+
+        <!-- Personal Info -->
+        <div class="field">
+          <label for="firstName">First Name *</label>
+          <input id="firstName" name="firstName" type="text" placeholder="e.g., Priya" autocomplete="given-name" required />
+          <p class="error-msg" id="err-firstName"></p>
+        </div>
+        <div class="field">
+          <label for="lastName">Last Name *</label>
+          <input id="lastName" name="lastName" type="text" placeholder="e.g., Sharma" autocomplete="family-name" required />
+          <p class="error-msg" id="err-lastName"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required />
+          <p class="error-msg" id="err-email"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone (10 digits) *</label>
+          <input id="phone" name="phone" type="tel" placeholder="9876543210" inputmode="numeric" maxlength="10" required />
+          <p class="error-msg" id="err-phone"></p>
+        </div>
+
+        <div class="field third">
+          <label for="dob">Date of Birth *</label>
+          <input id="dob" name="dob" type="date" required />
+          <p class="error-msg" id="err-dob"></p>
+        </div>
+        <div class="field third">
+          <label for="gender">Gender *</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select…</option>
+            <option>Female</option>
+            <option>Male</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+            <option>Other</option>
+          </select>
+          <p class="error-msg" id="err-gender"></p>
+        </div>
+        <div class="field third">
+          <label for="bloodGroup">Blood Group *</label>
+          <select id="bloodGroup" name="bloodGroup" required>
+            <option value="">Select…</option>
+            <option>A+</option>
+            <option>A-</option>
+            <option>B+</option>
+            <option>B-</option>
+            <option>O+</option>
+            <option>O-</option>
+            <option>AB+</option>
+            <option>AB-</option>
+          </select>
+          <p class="error-msg" id="err-bloodGroup"></p>
+        </div>
+
+        <div class="row" aria-hidden="true"></div>
+
+        <!-- Address -->
+        <div class="field full">
+          <label for="address">Address *</label>
+          <textarea id="address" name="address" rows="2" placeholder="Street, locality" required></textarea>
+          <p class="error-msg" id="err-address"></p>
+        </div>
+        <div class="field">
+          <label for="city">City *</label>
+          <input id="city" name="city" type="text" required />
+          <p class="error-msg" id="err-city"></p>
+        </div>
+        <div class="field">
+          <label for="state">State *</label>
+          <input id="state" name="state" type="text" required />
+          <p class="error-msg" id="err-state"></p>
+        </div>
+        <div class="field">
+          <label for="zip">PIN/ZIP Code *</label>
+          <input id="zip" name="zip" type="text" inputmode="numeric" maxlength="6" placeholder="e.g., 560001" required />
+          <p class="error-msg" id="err-zip"></p>
+        </div>
+        <div class="field">
+          <label for="country">Country *</label>
+          <input id="country" name="country" type="text" value="India" required />
+          <p class="error-msg" id="err-country"></p>
+        </div>
+
+        <div class="row" aria-hidden="true"></div>
+
+        <!-- Medical & Emergency -->
+        <div class="field">
+          <label for="insurance">Insurance Number</label>
+          <input id="insurance" name="insurance" type="text" placeholder="(optional)" />
+          <p class="error-msg" id="err-insurance"></p>
+        </div>
+        <div class="field">
+          <label for="allergies">Allergies</label>
+          <input id="allergies" name="allergies" type="text" placeholder="e.g., Penicillin" />
+          <p class="error-msg" id="err-allergies"></p>
+        </div>
+        <div class="field">
+          <label for="ecName">Emergency Contact Name *</label>
+          <input id="ecName" name="ecName" type="text" required />
+          <p class="error-msg" id="err-ecName"></p>
+        </div>
+        <div class="field">
+          <label for="ecPhone">Emergency Contact Phone *</label>
+          <input id="ecPhone" name="ecPhone" type="tel" inputmode="numeric" maxlength="10" required />
+          <p class="error-msg" id="err-ecPhone"></p>
+        </div>
+
+        <div class="field full">
+          <label for="notes">Medical Notes</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Current medications, conditions, etc."></textarea>
+          <p class="error-msg" id="err-notes"></p>
+        </div>
+
+        <div class="actions">
+          <button type="reset" class="btn-ghost">Reset</button>
+          <button type="submit" class="btn-primary">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- Helpers
+    const $ = (sel) => document.querySelector(sel);
+    const showError = (id, msg) => {
+      const field = document.getElementById(id);
+      const err = document.getElementById(`err-${id}`);
+      if (!field || !err) return;
+      err.textContent = msg || '';
+      field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg) field.classList.add('has-error'); else field.classList.remove('has-error');
+    };
+
+    // Restrict to digits only for certain inputs
+    ["phone", "ecPhone", "zip"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/\D+/g, '');
+      });
+    });
+
+    // --- Validators
+    const validators = {
+      firstName: v => v.trim() ? '' : 'First name is required.',
+      lastName:  v => v.trim() ? '' : 'Last name is required.',
+      email:     v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email address.',
+      phone:     v => /^\d{10}$/.test(v) ? '' : 'Enter a 10-digit phone number.',
+      dob:       v => {
+        if (!v) return 'Date of birth is required.';
+        const dob = new Date(v);
+        const today = new Date();
+        if (dob > today) return 'DOB cannot be in the future.';
+        // Age check: must be <= 120 and >= 0
+        const ageYears = (today - dob) / (365.25 * 24 * 60 * 60 * 1000);
+        if (ageYears > 120) return 'Please check the year of birth.';
+        return '';
+      },
+      gender:    v => v ? '' : 'Please select a gender option.',
+      bloodGroup:v => v ? '' : 'Please select blood group.',
+      address:   v => v.trim().length >= 5 ? '' : 'Address is too short.',
+      city:      v => v.trim() ? '' : 'City is required.',
+      state:     v => v.trim() ? '' : 'State is required.',
+      zip:       v => /^\d{5,6}$/.test(v) ? '' : 'Enter a valid 5–6 digit PIN/ZIP.',
+      country:   v => v.trim() ? '' : 'Country is required.',
+      ecName:    v => v.trim() ? '' : 'Emergency contact name is required.',
+      ecPhone:   v => /^\d{10}$/.test(v) ? '' : 'Enter a valid 10-digit phone number.'
+    };
+
+    // Attach real-time validation
+    Object.keys(validators).forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('blur', () => {
+        const msg = validators[id](el.value);
+        showError(id, msg);
+      });
+      el.addEventListener('input', () => {
+        // live-clear error as they type
+        const msg = validators[id](el.value);
+        showError(id, msg);
+      });
+    });
+
+    // Form submission
+    const form = document.getElementById('patientForm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let hasErrors = false;
+
+      for (const [id, fn] of Object.entries(validators)) {
+        const el = document.getElementById(id);
+        const msg = fn(el.value);
+        showError(id, msg);
+        if (msg) {
+          hasErrors = true;
+        }
+      }
+
+      if (hasErrors) {
+        const firstErrorEl = form.querySelector('[aria-invalid="true"]');
+        if (firstErrorEl) firstErrorEl.focus();
+        return;
+      }
+
+      // Demo submit: show success box with a summary
+      const data = Object.fromEntries(new FormData(form).entries());
+      const summary = `Patient: ${data.firstName} ${data.lastName} (Blood: ${data.bloodGroup})`;
+      const box = document.getElementById('successBox');
+      box.textContent = `✅ Submitted! ${summary}`;
+      box.classList.add('show');
+
+      // If integrating with backend, send JSON below
+      // fetch('/api/patients', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      //   .then(r => r.ok ? r.json() : Promise.reject(r))
+      //   .then(() => alert('Saved'))
+      //   .catch(() => alert('Failed to save'));
+    });
+
+    // Reset behavior
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.error-msg').forEach(e => e.textContent = '');
+        document.querySelectorAll('[aria-invalid]')
+          .forEach(el => el.setAttribute('aria-invalid', 'false'));
+        document.getElementById('successBox').classList.remove('show');
+      }, 0);
+    });
+  </script>
+</body>
+</html>
